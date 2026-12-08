@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Today's Challenge · Campus Conversation Challenge</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="site">
+      <h1>Today's challenge</h1>
+      <p id="today-date"></p>
+      <nav class="site">
+        <a href="index.html">← Home</a>
+        <a href="#progress">My progress</a>
+        <a href="#history">History</a>
+      </nav>
+    </header>
+
+    <!-- TODAY'S CHALLENGE -->
+    <section class="block" id="challenge">
+      <div class="row" style="justify-content: space-between;">
+        <span class="level-pill" id="level-pill">Level 1</span>
+        <label class="muted" style="font-size:0.9rem;">
+          Level:
+          <select id="level-select" style="width:auto; display:inline-block; padding:4px 8px;"></select>
+        </label>
+      </div>
+      <div class="challenge-title" id="challenge-title"></div>
+      <div id="challenge-desc"></div>
+      <h3>Things you could say</h3>
+      <ul class="starters" id="challenge-starters"></ul>
+      <p class="tip" id="challenge-tip"></p>
+      <div class="row" style="margin-top:14px;">
+        <button class="btn ghost small" id="swap-btn" type="button">Give me a different one</button>
+      </div>
+
+      <!-- Step 1: before -->
+      <div class="step" id="step-before">
+        <label class="field" for="stress-before">Before you go: how stressed do you feel about doing this?</label>
+        <div class="scale">
+          <input type="range" id="stress-before" min="1" max="10" value="5">
+          <output id="stress-before-out" for="stress-before">5</output>
+        </div>
+        <div class="scale-ends"><span>1 = totally calm</span><span>10 = very stressed</span></div>
+        <div class="row" style="margin-top:14px;">
+          <button class="btn" id="did-it-btn" type="button">I did it, log it</button>
+          <button class="btn ghost" id="skip-btn" type="button">Not today</button>
+        </div>
+      </div>
+
+      <!-- Step 2: after -->
+      <form class="step" id="step-after" hidden>
+        <label class="field">How did it go?</label>
+        <div class="choices" role="radiogroup">
+          <label><input type="radio" name="talk" value="hello" required><span>Just a hello</span></label>
+          <label><input type="radio" name="talk" value="short"><span>Short chat (under 2 min)</span></label>
+          <label><input type="radio" name="talk" value="real"><span>Real conversation (2+ min)</span></label>
+        </div>
+
+        <div class="checks" style="margin-top:12px;">
+          <label><input type="checkbox" name="gotname"> I learned their name</label>
+          <label><input type="checkbox" name="followup"> We exchanged contact info or made plans to talk again</label>
+        </div>
+
+        <label class="field" for="stress-after">How stressed do you feel now?</label>
+        <div class="scale">
+          <input type="range" id="stress-after" min="1" max="10" value="5">
+          <output id="stress-after-out" for="stress-after">5</output>
+        </div>
+        <div class="scale-ends"><span>1 = totally calm</span><span>10 = very stressed</span></div>
+
+        <label class="field" for="note">Quick note (optional): who, where, what you talked about</label>
+        <textarea id="note" rows="2" placeholder="e.g. Asked the guy next to me in Stats about the homework. His name is Sam."></textarea>
+
+        <div class="row" style="margin-top:14px;">
+          <button class="btn" type="submit">Save</button>
+          <button class="btn ghost" type="button" id="cancel-btn">Cancel</button>
+        </div>
+      </form>
+
+      <!-- Step 3: done -->
+      <div class="step" id="step-done" hidden>
+        <p class="done-msg" id="done-msg"></p>
+        <button class="btn ghost small" id="another-btn" type="button">Log another conversation today</button>
+      </div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section class="block" id="progress">
+      <h2>My progress</h2>
+      <div class="tiles">
+        <div class="tile"><div class="num" id="t-week">0</div><div class="lbl">conversations this week</div></div>
+        <div class="tile"><div class="num" id="t-streak">0</div><div class="lbl">day streak</div></div>
+        <div class="tile"><div class="num" id="t-names">0</div><div class="lbl">new names learned</div></div>
+        <div class="tile"><div class="num" id="t-follow">0</div><div class="lbl">follow-ups / plans made</div></div>
+      </div>
+
+      <h3>Stress before a conversation</h3>
+      <p class="muted" id="stress-summary" style="margin-top:0;">Log a few conversations to see this.</p>
+
+      <h3>Conversations per week</h3>
+      <div class="chart" id="week-chart"></div>
+      <p class="muted" id="chart-empty" style="margin:4px 0 0;">No conversations logged yet. Your weekly bars will show up here.</p>
+    </section>
+
+    <!-- HISTORY -->
+    <section class="block" id="history">
+      <h2>History</h2>
+      <div id="history-wrap"><p class="muted">Nothing logged yet.</p></div>
+      <div class="row" style="margin-top:14px;">
+        <button class="btn ghost small" id="export-btn" type="button">Export as CSV</button>
+        <button class="btn ghost small" id="reset-btn" type="button">Clear all data</button>
+      </div>
+      <p class="muted" style="font-size:0.85rem;">Your data stays in this browser on this device. Nothing is sent anywhere.</p>
+    </section>
+  </div>
+
+  <footer class="site">
+    Campus Conversation Challenge · <a href="index.html">Home</a>
+  </footer>
+
+  <script src="challenges.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
