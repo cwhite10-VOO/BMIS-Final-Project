@@ -2,7 +2,7 @@
   "use strict";
 
   var STORE_KEY = "ccc-data-v1";
-  var TO_LEVEL_UP = 3; // completed challenges at a level before the next one unlocks
+  var TO_LEVEL_UP = 3; // completed challenges at a level before moving up
   var LENGTH_LABEL = { hello: "Just a hello", short: "Short chat", real: "Real conversation", skipped: "Skipped" };
 
   // ---------- storage ----------
@@ -11,11 +11,12 @@
       var d = JSON.parse(localStorage.getItem(STORE_KEY));
       if (d && Array.isArray(d.entries)) return d;
     } catch (e) { /* fall through */ }
-    return { level: 1, entries: [], swaps: {} };
+    return { level: 1, entries: [], swaps: {}, situation: "all" };
   }
   function save() { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
   var data = load();
   if (!data.swaps) data.swaps = {};
+  if (!data.situation) data.situation = "all";
 
   // ---------- dates ----------
   function dayKey(d) {
@@ -33,53 +34,80 @@
 
   // ---------- challenge choice ----------
   function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
-  function pool(level) { return CHALLENGES.filter(function (c) { return c.level === level; }); }
+  function atLevel(level) { return CHALLENGES.filter(function (c) { return c.level === level; }); }
+  function pool(level, sit) {
+    var all = atLevel(level);
+    if (sit === "all") return all;
+    var p = all.filter(function (c) { return c.where.indexOf(sit) !== -1 || c.where.indexOf("any") !== -1; });
+    return p.length ? p : all;
+  }
   function todaysChallenge() {
-    var p = pool(data.level);
-    var today = dayKey();
-    var swaps = data.swaps[today + "|" + data.level] || 0;
-    // Prefer challenges not yet completed at this level.
+    var sit = data.situation, today = dayKey();
+    var p = pool(data.level, sit);
+    var swaps = data.swaps[today + "|" + data.level + "|" + sit] || 0;
     var doneIds = data.entries.filter(function (e) { return e.length !== "skipped"; }).map(function (e) { return e.challengeId; });
-    var fresh = p.filter(function (c) { return doneIds.indexOf(c.id) === -1; });
-    var list = fresh.length ? fresh : p;
-    return list[(hash(today) + swaps) % list.length];
+    var isNew = function (c) { return doneIds.indexOf(c.id) === -1; };
+    var made = function (c) { return c.where.indexOf(sit) !== -1; }; // written for this exact place
+    var fresh = p.filter(isNew);
+    // Rotation order: new ones made for this place, then new "anywhere" ones, then repeats.
+    var list = fresh.filter(made).concat(fresh.filter(function (c) { return !made(c); }));
+    if (!list.length) list = p.filter(made).concat(p.filter(function (c) { return !made(c); }));
+    var start = sit === "all" ? hash(today) : 0;
+    return { c: list[(start + swaps) % list.length], size: p.length, fresh: fresh.length };
   }
 
   // ---------- elements ----------
   var $ = function (id) { return document.getElementById(id); };
   var current = null;
 
-  function renderLevelSelect() {
-    var sel = $("level-select");
-    sel.innerHTML = "";
-    var unlocked = unlockedLevel();
-    LEVELS.forEach(function (l) {
-      var o = document.createElement("option");
-      o.value = l.level;
-      o.textContent = l.level + " · " + l.name + (l.level === unlocked ? " (your level)" : "");
-      if (l.level === data.level) o.selected = true;
-      sel.appendChild(o);
-    });
-  }
-
   function completedAt(level) {
     return data.entries.filter(function (e) { return e.level === level && e.length !== "skipped"; }).length;
   }
-  function unlockedLevel() {
+  function suggestedLevel() {
     var u = 1;
     while (u < LEVELS.length && completedAt(u) >= TO_LEVEL_UP) u++;
     return u;
   }
 
+  function renderLevelSelect() {
+    var sel = $("level-select");
+    sel.innerHTML = "";
+    var sug = suggestedLevel();
+    LEVELS.forEach(function (l) {
+      var o = document.createElement("option");
+      o.value = l.level;
+      o.textContent = l.level + " · " + l.name + (l.level === sug ? " (your level)" : "");
+      if (l.level === data.level) o.selected = true;
+      sel.appendChild(o);
+    });
+  }
+
+  function renderSituations() {
+    var box = $("situations");
+    box.innerHTML = "";
+    SITUATIONS.forEach(function (s) {
+      var lab = document.createElement("label");
+      var inp = document.createElement("input");
+      inp.type = "radio"; inp.name = "situation"; inp.value = s.id; inp.checked = s.id === data.situation;
+      inp.addEventListener("change", function () { data.situation = s.id; save(); renderChallenge(); showStep("before"); });
+      var span = document.createElement("span");
+      span.textContent = s.icon + " " + s.label;
+      lab.appendChild(inp); lab.appendChild(span);
+      box.appendChild(lab);
+    });
+  }
+
   function renderChallenge() {
-    current = todaysChallenge();
+    var pick = todaysChallenge();
+    current = pick.c;
     var lv = LEVELS[data.level - 1];
-    var done = completedAt(data.level);
-    var left = Math.max(0, TO_LEVEL_UP - done);
+    var left = Math.max(0, TO_LEVEL_UP - completedAt(data.level));
     $("level-pill").textContent = "Level " + lv.level + " · " + lv.name +
-      (data.level < LEVELS.length ? (left ? " · " + left + " more to reach the next level" : " · ready for the next level") : "");
+      (data.level < LEVELS.length ? (left ? " · " + left + " more to level up" : " · ready to level up") : "");
     $("challenge-title").textContent = current.title;
     $("challenge-desc").textContent = current.desc;
+    var bonus = GAME.LEVEL_XP * (current.level - 1);
+    $("xp-preview").textContent = "Worth 10–35 XP" + (bonus ? " + " + bonus + " level bonus" : "") + ", more if you learn a name or make plans.";
     var ul = $("challenge-starters");
     ul.innerHTML = "";
     current.starters.forEach(function (s) {
@@ -88,6 +116,8 @@
       ul.appendChild(li);
     });
     $("challenge-tip").textContent = "Tip: " + current.tip;
+    $("pool-count").textContent = pick.size + " challenge" + (pick.size === 1 ? "" : "s") + " here at this level" +
+      (pick.fresh ? " · " + pick.fresh + " not done yet" : " · all done, nice!");
     renderLevelSelect();
   }
 
@@ -95,27 +125,83 @@
     ["before", "after", "done"].forEach(function (s) { $("step-" + s).hidden = s !== name; });
   }
 
+  // ---------- game: player card ----------
+  function renderPlayer() {
+    var xp = GAME.scoreAll(data.entries).total;
+    var r = GAME.rankFor(xp);
+    $("rank-name").textContent = r.rank.name;
+    $("p-xp").textContent = xp;
+    $("p-streak").textContent = streak(data.entries.filter(function (e) { return e.length !== "skipped"; }));
+    var earned = GAME.earnedBadges(data.entries);
+    $("p-badges").textContent = earned.length;
+    $("p-badges-of").textContent = " / " + GAME.BADGES.length + " badges";
+    var pct = r.next ? Math.round(100 * (xp - r.rank.xp) / (r.next.xp - r.rank.xp)) : 100;
+    $("xpfill").style.width = pct + "%";
+    $("xpbar").setAttribute("aria-valuenow", pct);
+    $("rank-next").textContent = r.next ? (r.next.xp - xp) + " XP to " + r.next.name : "Top rank reached. You're a Social Pro!";
+    var doneToday = data.entries.some(function (e) { return e.date === dayKey() && e.length !== "skipped"; });
+    $("daily-bonus").textContent = doneToday ? "✅ Daily bonus collected. Come back tomorrow to keep your streak."
+      : "🎁 First conversation today earns +" + GAME.DAILY_XP + " bonus XP.";
+    renderBadges(earned);
+  }
+
+  function renderBadges(earned) {
+    var grid = $("badge-grid");
+    grid.innerHTML = "";
+    GAME.BADGES.forEach(function (b) {
+      var got = earned.indexOf(b.id) !== -1;
+      var d = document.createElement("div");
+      d.className = "badge" + (got ? " got" : "");
+      d.innerHTML = '<div class="b-icon" aria-hidden="true"></div><div class="b-name"></div><div class="b-desc"></div>';
+      d.querySelector(".b-icon").textContent = got ? b.icon : "🔒";
+      d.querySelector(".b-name").textContent = b.name;
+      d.querySelector(".b-desc").textContent = b.desc;
+      d.title = got ? "Earned!" : "Not earned yet";
+      grid.appendChild(d);
+    });
+  }
+
   // ---------- logging ----------
   function addEntry(entry) {
-    var before = unlockedLevel();
+    var xpBefore = GAME.scoreAll(data.entries).total;
+    var rankBefore = GAME.rankFor(xpBefore).index;
+    var badgesBefore = GAME.earnedBadges(data.entries);
+    var levelBefore = suggestedLevel();
+
     data.entries.push(entry);
-    var after = unlockedLevel();
-    var msg;
-    if (entry.length === "skipped") {
-      msg = "No problem. Logged as skipped. Tomorrow is a new challenge.";
-    } else {
-      msg = "Nice work! Logged.";
-      if (after > before) {
-        data.level = after;
-        msg += " You reached Level " + after + ": " + LEVELS[after - 1].name + ".";
-      }
-      if (entry.stressAfter < entry.stressBefore) msg += " Your stress went from " + entry.stressBefore + " to " + entry.stressAfter + ".";
-    }
+    var scored = GAME.scoreAll(data.entries);
+    var rankAfter = GAME.rankFor(scored.total);
+    var newBadges = GAME.earnedBadges(data.entries).filter(function (id) { return badgesBefore.indexOf(id) === -1; });
+    var levelAfter = suggestedLevel();
+    if (levelAfter > levelBefore && data.level < levelAfter) data.level = levelAfter;
     save();
-    $("done-msg").textContent = msg;
+
+    var box = $("reward");
+    box.innerHTML = "";
+    function line(cls, text) { var p = document.createElement("p"); p.className = cls; p.textContent = text; box.appendChild(p); }
+    if (entry.length === "skipped") {
+      line("done-msg", "No problem. Logged as skipped. Reroll or try again tomorrow.");
+    } else {
+      line("xp-gain", "+" + scored.last.total + " XP");
+      line("muted xp-parts", scored.last.parts.map(function (p) { return "+" + p[0] + " " + p[1]; }).join(" · "));
+      if (rankAfter.index > rankBefore) line("done-msg", "⬆️ Rank up! You're now a " + rankAfter.rank.name + ".");
+      if (levelAfter > levelBefore) line("done-msg", "⭐ Level " + levelAfter + " reached: " + LEVELS[levelAfter - 1].name + ".");
+      newBadges.forEach(function (id) {
+        var b = GAME.BADGES.filter(function (x) { return x.id === id; })[0];
+        line("done-msg", b.icon + " Badge earned: " + b.name + "!");
+      });
+      if (entry.stressAfter < entry.stressBefore) line("muted", "Your stress went from " + entry.stressBefore + " to " + entry.stressAfter + ".");
+    }
     showStep("done");
     renderChallenge();
     renderStats();
+  }
+
+  // Where it happened: the place you picked, or the challenge's own place when you picked "Anywhere".
+  function placeOf(c) {
+    if (data.situation !== "all") return data.situation;
+    var w = c.where.filter(function (x) { return x !== "any"; })[0];
+    return w || "all";
   }
 
   function readRange(id) { return parseInt($(id).value, 10); }
@@ -125,11 +211,10 @@
     var real = data.entries.filter(function (e) { return e.length !== "skipped"; });
     var ws = weekStart(new Date()).getTime();
     $("t-week").textContent = real.filter(function (e) { return parseDay(e.date).getTime() >= ws; }).length;
+    $("t-total").textContent = real.length;
     $("t-names").textContent = real.filter(function (e) { return e.learnedName; }).length;
     $("t-follow").textContent = real.filter(function (e) { return e.followUp; }).length;
-    $("t-streak").textContent = streak(real);
 
-    // stress: compare first 3 vs latest 3 "before" ratings
     var s = $("stress-summary");
     if (real.length >= 2) {
       var avg = function (arr, k) { return arr.reduce(function (t, e) { return t + e[k]; }, 0) / arr.length; };
@@ -146,6 +231,7 @@
 
     renderChart(real);
     renderHistory();
+    renderPlayer();
   }
 
   function streak(real) {
@@ -248,10 +334,10 @@
   }
 
   function exportCsv() {
-    var head = ["date", "level", "challenge", "result", "learned_name", "follow_up", "stress_before", "stress_after", "note"];
+    var head = ["date", "place", "level", "challenge", "result", "learned_name", "follow_up", "stress_before", "stress_after", "note"];
     var q = function (v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var lines = [head.join(",")].concat(data.entries.map(function (e) {
-      return [e.date, e.level, titleOf(e.challengeId), LENGTH_LABEL[e.length], e.learnedName ? "yes" : "no", e.followUp ? "yes" : "no",
+      return [e.date, e.place || "", e.level, titleOf(e.challengeId), LENGTH_LABEL[e.length], e.learnedName ? "yes" : "no", e.followUp ? "yes" : "no",
         e.stressBefore, e.length === "skipped" ? "" : e.stressAfter, e.note || ""].map(q).join(",");
     }));
     var blob = new Blob([lines.join("\n")], { type: "text/csv" });
@@ -273,7 +359,7 @@
     data.level = parseInt(this.value, 10); save(); renderChallenge(); showStep("before");
   });
   $("swap-btn").addEventListener("click", function () {
-    var k = dayKey() + "|" + data.level;
+    var k = dayKey() + "|" + data.level + "|" + data.situation;
     data.swaps[k] = (data.swaps[k] || 0) + 1; save(); renderChallenge();
   });
   $("did-it-btn").addEventListener("click", function () {
@@ -282,14 +368,14 @@
     showStep("after");
   });
   $("skip-btn").addEventListener("click", function () {
-    addEntry({ date: dayKey(), level: data.level, challengeId: current.id, length: "skipped",
+    addEntry({ date: dayKey(), level: data.level, challengeId: current.id, place: placeOf(current), length: "skipped",
       learnedName: false, followUp: false, stressBefore: readRange("stress-before"), stressAfter: null, note: "" });
   });
   $("cancel-btn").addEventListener("click", function () { showStep("before"); });
   $("step-after").addEventListener("submit", function (ev) {
     ev.preventDefault();
     var f = ev.target;
-    addEntry({ date: dayKey(), level: data.level, challengeId: current.id, length: f.talk.value,
+    addEntry({ date: dayKey(), level: data.level, challengeId: current.id, place: placeOf(current), length: f.talk.value,
       learnedName: f.gotname.checked, followUp: f.followup.checked,
       stressBefore: readRange("stress-before"), stressAfter: readRange("stress-after"), note: $("note").value.trim() });
     f.reset(); $("note").value = "";
@@ -298,10 +384,11 @@
   $("export-btn").addEventListener("click", exportCsv);
   $("reset-btn").addEventListener("click", function () {
     if (confirm("Delete all your logged conversations? This can't be undone. Export a CSV first if you want to keep them.")) {
-      data = { level: 1, entries: [], swaps: {} }; save(); renderChallenge(); renderStats(); showStep("before");
+      data = { level: 1, entries: [], swaps: {}, situation: "all" }; save(); renderSituations(); renderChallenge(); renderStats(); showStep("before");
     }
   });
 
+  renderSituations();
   renderChallenge();
   renderStats();
 })();

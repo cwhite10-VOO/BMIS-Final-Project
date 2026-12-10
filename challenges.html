@@ -10,12 +10,16 @@
   <div class="wrap">
     <header class="site">
       <h1>All challenges</h1>
-      <p>Every challenge, from easiest to hardest. Pick any level on the challenge page.</p>
+      <p>All 50 challenges, from easiest to hardest. Filter by where you are.</p>
       <nav class="site">
         <a href="index.html">← Home</a>
         <a href="app.html">Today's challenge →</a>
       </nav>
     </header>
+    <section class="block">
+      <div class="choices situations" id="filters" role="radiogroup" aria-label="Filter by place"></div>
+      <p class="muted" id="count" style="margin:10px 0 0; font-size:0.9rem;"></p>
+    </section>
     <div id="levels"></div>
   </div>
   <footer class="site">Campus Conversation Challenge · <a href="index.html">Home</a></footer>
@@ -24,37 +28,72 @@
   <script>
     (function () {
       var root = document.getElementById("levels");
-      LEVELS.forEach(function (l) {
-        var sec = document.createElement("section");
-        sec.className = "block";
-        var h = document.createElement("h2");
-        h.textContent = "Level " + l.level + " · " + l.name;
-        sec.appendChild(h);
-        CHALLENGES.filter(function (c) { return c.level === l.level; }).forEach(function (c) {
-          var d = document.createElement("details");
-          d.style.margin = "10px 0";
-          var s = document.createElement("summary");
-          s.textContent = c.title;
-          d.appendChild(s);
-          var p = document.createElement("p");
-          p.textContent = c.desc;
-          d.appendChild(p);
-          var ul = document.createElement("ul");
-          ul.className = "starters";
-          c.starters.forEach(function (t) {
-            var li = document.createElement("li");
-            li.textContent = "“" + t + "”";
-            ul.appendChild(li);
-          });
-          d.appendChild(ul);
-          var tip = document.createElement("p");
-          tip.className = "tip";
-          tip.textContent = "Tip: " + c.tip;
-          d.appendChild(tip);
-          sec.appendChild(d);
-        });
-        root.appendChild(sec);
+      var place = "all";
+      var label = {};
+      SITUATIONS.forEach(function (x) { label[x.id] = x.icon + " " + x.label; });
+
+      var filters = document.getElementById("filters");
+      SITUATIONS.forEach(function (x) {
+        var lab = document.createElement("label");
+        var inp = document.createElement("input");
+        inp.type = "radio"; inp.name = "f"; inp.value = x.id; inp.checked = x.id === "all";
+        inp.addEventListener("change", function () { place = x.id; render(); });
+        var span = document.createElement("span");
+        span.textContent = x.id === "all" ? "Show all" : label[x.id];
+        lab.appendChild(inp); lab.appendChild(span); filters.appendChild(lab);
       });
+
+      function fits(c) { return place === "all" || c.where.indexOf(place) !== -1 || c.where.indexOf("any") !== -1; }
+
+      function render() {
+        root.innerHTML = "";
+        var shown = 0;
+        LEVELS.forEach(function (l) {
+          var list = CHALLENGES.filter(function (c) { return c.level === l.level && fits(c); });
+          if (!list.length) return;
+          var sec = document.createElement("section");
+          sec.className = "block";
+          var h = document.createElement("h2");
+          h.textContent = "Level " + l.level + " · " + l.name + " (" + list.length + ")";
+          sec.appendChild(h);
+          list.forEach(function (c) {
+            shown++;
+            var d = document.createElement("details");
+            d.style.margin = "10px 0";
+            var s = document.createElement("summary");
+            s.textContent = c.title;
+            d.appendChild(s);
+            var tags = document.createElement("div");
+            tags.style.margin = "6px 0 0";
+            c.where.forEach(function (w) {
+              var t = document.createElement("span");
+              t.className = "tag";
+              t.textContent = w === "any" ? "🎲 Anywhere" : label[w];
+              tags.appendChild(t);
+            });
+            d.appendChild(tags);
+            var p = document.createElement("p");
+            p.textContent = c.desc;
+            d.appendChild(p);
+            var ul = document.createElement("ul");
+            ul.className = "starters";
+            c.starters.forEach(function (t) {
+              var li = document.createElement("li");
+              li.textContent = "\u201C" + t + "\u201D";
+              ul.appendChild(li);
+            });
+            d.appendChild(ul);
+            var tip = document.createElement("p");
+            tip.className = "tip";
+            tip.textContent = "Tip: " + c.tip;
+            d.appendChild(tip);
+            sec.appendChild(d);
+          });
+          root.appendChild(sec);
+        });
+        document.getElementById("count").textContent = "Showing " + shown + " of " + CHALLENGES.length + " challenges.";
+      }
+      render();
     })();
   </script>
 </body>

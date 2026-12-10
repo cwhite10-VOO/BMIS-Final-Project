@@ -14,14 +14,38 @@
       <nav class="site">
         <a href="index.html">← Home</a>
         <a href="#progress">My progress</a>
+        <a href="#badges">Badges</a>
         <a href="#history">History</a>
         <a href="challenges.html">All challenges</a>
       </nav>
     </header>
 
+    <!-- PLAYER CARD -->
+    <section class="block player" id="player">
+      <div class="player-top">
+        <div>
+          <div class="muted" style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em;">Your rank</div>
+          <div class="rank-name" id="rank-name">Quiet Starter</div>
+        </div>
+        <div class="player-stats">
+          <div><span class="big" id="p-xp">0</span><span class="muted"> XP</span></div>
+          <div><span class="big" id="p-streak">0</span><span class="muted"> day streak 🔥</span></div>
+          <div><span class="big" id="p-badges">0</span><span class="muted" id="p-badges-of"> badges</span></div>
+        </div>
+      </div>
+      <div class="xpbar" role="progressbar" aria-label="Progress to next rank" aria-valuemin="0" aria-valuemax="100" id="xpbar">
+        <div class="xpfill" id="xpfill"></div>
+      </div>
+      <div class="muted" style="font-size:0.85rem; margin-top:6px;" id="rank-next"></div>
+      <div class="bonus-note" id="daily-bonus"></div>
+    </section>
+
     <!-- TODAY'S CHALLENGE -->
     <section class="block" id="challenge">
-      <div class="row" style="justify-content: space-between;">
+      <label class="field" style="margin-top:0;">Where are you?</label>
+      <div class="choices situations" id="situations" role="radiogroup" aria-label="Where are you?"></div>
+
+      <div class="row" style="justify-content: space-between; margin-top:16px;">
         <span class="level-pill" id="level-pill">Level 1</span>
         <label class="muted" style="font-size:0.9rem;">
           Level:
@@ -30,11 +54,13 @@
       </div>
       <div class="challenge-title" id="challenge-title"></div>
       <div id="challenge-desc"></div>
+      <div class="xp-preview" id="xp-preview"></div>
       <h3>Things you could say</h3>
       <ul class="starters" id="challenge-starters"></ul>
       <p class="tip" id="challenge-tip"></p>
       <div class="row" style="margin-top:14px;">
-        <button class="btn ghost small" id="swap-btn" type="button">Give me a different one</button>
+        <button class="btn ghost small" id="swap-btn" type="button">🎲 Reroll</button>
+        <span class="muted" style="font-size:0.85rem;" id="pool-count"></span>
       </div>
 
       <!-- Step 1: before -->
@@ -45,6 +71,7 @@
           <output id="stress-before-out" for="stress-before">5</output>
         </div>
         <div class="scale-ends"><span>1 = totally calm</span><span>10 = very stressed</span></div>
+        <p class="muted" style="font-size:0.85rem; margin:6px 0 0;">Rated 7 or higher? You'll earn a +10 XP bravery bonus if you do it.</p>
         <div class="row" style="margin-top:14px;">
           <button class="btn" id="did-it-btn" type="button">I did it, log it</button>
           <button class="btn ghost" id="skip-btn" type="button">Not today</button>
@@ -55,14 +82,14 @@
       <form class="step" id="step-after" hidden>
         <label class="field">How did it go?</label>
         <div class="choices" role="radiogroup">
-          <label><input type="radio" name="talk" value="hello" required><span>Just a hello</span></label>
-          <label><input type="radio" name="talk" value="short"><span>Short chat (under 2 min)</span></label>
-          <label><input type="radio" name="talk" value="real"><span>Real conversation (2+ min)</span></label>
+          <label><input type="radio" name="talk" value="hello" required><span>Just a hello · 10 XP</span></label>
+          <label><input type="radio" name="talk" value="short"><span>Short chat (under 2 min) · 20 XP</span></label>
+          <label><input type="radio" name="talk" value="real"><span>Real conversation (2+ min) · 35 XP</span></label>
         </div>
 
         <div class="checks" style="margin-top:12px;">
-          <label><input type="checkbox" name="gotname"> I learned their name</label>
-          <label><input type="checkbox" name="followup"> We exchanged contact info or made plans to talk again</label>
+          <label><input type="checkbox" name="gotname"> I learned their name (+10 XP)</label>
+          <label><input type="checkbox" name="followup"> We exchanged contact info or made plans (+25 XP)</label>
         </div>
 
         <label class="field" for="stress-after">How stressed do you feel now?</label>
@@ -83,7 +110,7 @@
 
       <!-- Step 3: done -->
       <div class="step" id="step-done" hidden>
-        <p class="done-msg" id="done-msg"></p>
+        <div class="reward" id="reward"></div>
         <button class="btn ghost small" id="another-btn" type="button">Log another conversation today</button>
       </div>
     </section>
@@ -93,7 +120,7 @@
       <h2>My progress</h2>
       <div class="tiles">
         <div class="tile"><div class="num" id="t-week">0</div><div class="lbl">conversations this week</div></div>
-        <div class="tile"><div class="num" id="t-streak">0</div><div class="lbl">day streak</div></div>
+        <div class="tile"><div class="num" id="t-total">0</div><div class="lbl">conversations total</div></div>
         <div class="tile"><div class="num" id="t-names">0</div><div class="lbl">new names learned</div></div>
         <div class="tile"><div class="num" id="t-follow">0</div><div class="lbl">follow-ups / plans made</div></div>
       </div>
@@ -104,6 +131,12 @@
       <h3>Conversations per week</h3>
       <div class="chart" id="week-chart"></div>
       <p class="muted" id="chart-empty" style="margin:4px 0 0;">No conversations logged yet. Your weekly bars will show up here.</p>
+    </section>
+
+    <!-- BADGES -->
+    <section class="block" id="badges">
+      <h2>Badges</h2>
+      <div class="badges" id="badge-grid"></div>
     </section>
 
     <!-- HISTORY -->
@@ -123,6 +156,7 @@
   </footer>
 
   <script src="challenges.js"></script>
+  <script src="game.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
