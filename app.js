@@ -56,8 +56,7 @@
     LEVELS.forEach(function (l) {
       var o = document.createElement("option");
       o.value = l.level;
-      o.textContent = l.level + " · " + l.name + (l.level > unlocked ? " (locked)" : "");
-      o.disabled = l.level > unlocked;
+      o.textContent = l.level + " · " + l.name + (l.level === unlocked ? " (your level)" : "");
       if (l.level === data.level) o.selected = true;
       sel.appendChild(o);
     });
@@ -78,7 +77,7 @@
     var done = completedAt(data.level);
     var left = Math.max(0, TO_LEVEL_UP - done);
     $("level-pill").textContent = "Level " + lv.level + " · " + lv.name +
-      (data.level < LEVELS.length ? (left ? " · " + left + " more to unlock the next level" : " · next level unlocked") : "");
+      (data.level < LEVELS.length ? (left ? " · " + left + " more to reach the next level" : " · ready for the next level") : "");
     $("challenge-title").textContent = current.title;
     $("challenge-desc").textContent = current.desc;
     var ul = $("challenge-starters");
@@ -108,7 +107,7 @@
       msg = "Nice work! Logged.";
       if (after > before) {
         data.level = after;
-        msg += " You unlocked Level " + after + ": " + LEVELS[after - 1].name + ".";
+        msg += " You reached Level " + after + ": " + LEVELS[after - 1].name + ".";
       }
       if (entry.stressAfter < entry.stressBefore) msg += " Your stress went from " + entry.stressBefore + " to " + entry.stressAfter + ".";
     }
