@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Networking Toolkit · Campus Conversation Challenge</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="site">
+      <h1>💼 Networking toolkit</h1>
+      <p>Making connections for your career: know what to say, keep track of who you meet, and follow up.</p>
+      <nav class="site">
+        <a href="index.html">← Home</a>
+        <a href="app.html">Today's challenge</a>
+        <a href="#pitch">Elevator pitch</a>
+        <a href="#contacts">My contacts</a>
+        <a href="#templates">Messages</a>
+      </nav>
+    </header>
+
+    <!-- HOW NETWORKING WORKS -->
+    <section class="block">
+      <h2>The networking loop</h2>
+      <ol class="loop">
+        <li><strong>Prepare.</strong> Have a 30-second pitch ready, so the first sentence isn't the scary part.</li>
+        <li><strong>Meet.</strong> Introduce yourself, ask about them, and get their name and how to reach them.</li>
+        <li><strong>Save.</strong> Add them to your contacts below the same day, with one thing you talked about.</li>
+        <li><strong>Follow up.</strong> Send a thank-you within 24 hours, then check back in every few weeks or months.</li>
+      </ol>
+      <p class="muted" style="margin-bottom:0;">
+        Want practice? On the <a href="app.html">challenge page</a>, pick <strong>💼 Career &amp; networking</strong>
+        under "Where are you?" There are 15 networking challenges, from practicing your pitch to informational interviews.
+      </p>
+    </section>
+
+    <!-- ELEVATOR PITCH -->
+    <section class="block" id="pitch">
+      <h2>Elevator pitch builder</h2>
+      <p style="margin-top:0;">Fill these in once. Your pitch is built for you and saved on this device.</p>
+      <div class="form-grid">
+        <label class="field">Your name<input type="text" id="p-name" placeholder="e.g. Alex"></label>
+        <label class="field">Year<input type="text" id="p-year" placeholder="e.g. sophomore"></label>
+        <label class="field">Major<input type="text" id="p-major" placeholder="e.g. business administration"></label>
+        <label class="field">School<input type="text" id="p-school" placeholder="e.g. Gonzaga"></label>
+        <label class="field wide">What you're interested in<input type="text" id="p-interest" placeholder="e.g. how companies use data to make decisions"></label>
+        <label class="field wide">Something you've done (job, project, club)<input type="text" id="p-did" placeholder="e.g. I built a website that helps students start conversations"></label>
+        <label class="field wide">What you're looking for<input type="text" id="p-goal" placeholder="e.g. a summer internship in marketing or analytics"></label>
+      </div>
+
+      <h3>Your pitch</h3>
+      <div class="pitch-out" id="pitch-out"></div>
+      <div class="row" style="margin-top:10px;">
+        <button class="btn small" id="copy-pitch" type="button">Copy pitch</button>
+        <button class="btn ghost small" id="timer-btn" type="button">⏱️ Practice: 30-second timer</button>
+        <span class="timer" id="timer" aria-live="polite"></span>
+      </div>
+      <p class="muted" style="font-size:0.85rem;">Say it out loud, not word for word. Aim to finish before the timer, then end with a question about them.</p>
+    </section>
+
+    <!-- CONTACTS -->
+    <section class="block" id="contacts">
+      <h2>My contacts</h2>
+      <div class="tiles" style="margin-bottom:14px;">
+        <div class="tile"><div class="num" id="c-total">0</div><div class="lbl">professional contacts</div></div>
+        <div class="tile"><div class="num" id="c-due">0</div><div class="lbl">follow-ups due</div></div>
+        <div class="tile"><div class="num" id="c-done">0</div><div class="lbl">followed up</div></div>
+      </div>
+
+      <details id="add-wrap">
+        <summary>+ Add someone you met</summary>
+        <form id="contact-form" class="form-grid" style="margin-top:8px;">
+          <label class="field">Name<input type="text" name="cname" required placeholder="e.g. Jordan Lee"></label>
+          <label class="field">Company / role<input type="text" name="company" placeholder="e.g. Recruiter at ____"></label>
+          <label class="field">Where you met<input type="text" name="where" placeholder="e.g. the career fair"></label>
+          <label class="field">How to reach them<input type="text" name="reach" placeholder="LinkedIn, email or phone"></label>
+          <label class="field wide">What you talked about<input type="text" name="talked" placeholder="e.g. the summer analyst program"></label>
+          <label class="field">Follow up by<input type="date" name="due"></label>
+          <div class="field" style="display:flex; align-items:flex-end;"><button class="btn" type="submit">Save contact</button></div>
+        </form>
+      </details>
+
+      <div id="contact-list" style="margin-top:12px;"></div>
+      <div class="row" style="margin-top:12px;">
+        <button class="btn ghost small" id="export-contacts" type="button">Export contacts as CSV</button>
+      </div>
+      <p class="muted" style="font-size:0.85rem;">Contacts stay in this browser on this device. Nothing is sent anywhere.</p>
+    </section>
+
+    <!-- TEMPLATES -->
+    <section class="block" id="templates">
+      <h2>Message templates</h2>
+      <label class="field" style="margin-top:0;">Fill in the messages for:
+        <select id="tpl-contact"></select>
+      </label>
+      <div id="tpl-list"></div>
+      <p class="muted" style="font-size:0.85rem;">Edit before sending. Fill in any ____ and make it sound like you.</p>
+    </section>
+  </div>
+
+  <footer class="site">
+    Campus Conversation Challenge · <a href="index.html">Home</a>
+  </footer>
+
+  <script src="networking.js"></script>
+</body>
+</html>

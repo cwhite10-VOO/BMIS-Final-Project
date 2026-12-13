@@ -116,6 +116,7 @@
       ul.appendChild(li);
     });
     $("challenge-tip").textContent = "Tip: " + current.tip;
+    $("career-link").hidden = current.where.indexOf("career") === -1;
     $("pool-count").textContent = pick.size + " challenge" + (pick.size === 1 ? "" : "s") + " here at this level" +
       (pick.fresh ? " · " + pick.fresh + " not done yet" : " · all done, nice!");
     renderLevelSelect();

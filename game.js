@@ -82,6 +82,8 @@ window.GAME = (function () {
       test: function (d, all) { return bestStreak(all) >= 7; } },
     { id: "explorer", icon: "🧭", name: "Explorer",       desc: "Complete challenges in 4 different places.",
       test: function (d) { return Object.keys(d.reduce(function (m, e) { if (e.place && e.place !== "all") m[e.place] = 1; return m; }, {})).length >= 4; } },
+    { id: "career3",  icon: "💼", name: "Career Builder", desc: "Complete 3 career & networking challenges.",
+      test: function (d) { return d.filter(function (e) { return /^c\d-/.test(e.challengeId); }).length >= 3; } },
     { id: "lvl3",     icon: "⭐", name: "Level Up",       desc: "Complete a level 3 challenge.",
       test: function (d) { return d.some(function (e) { return e.level >= 3; }); } },
     { id: "lvl5",     icon: "🏆", name: "Top Tier",       desc: "Complete a level 5 challenge.",
